@@ -49,7 +49,7 @@ refresh bug to live. What this kit does is **spend** a token correctly.
 // app.osy
 app Workspace {
   model "**/*.osy";
-  use Osysharp.MicrosoftGraph@0 {
+  use Osysharp.MicrosoftGraph@1 {
     egress "graph.microsoft.com";
     secret "GraphToken";
   }
@@ -72,8 +72,8 @@ var more  = Graph().NextMessagePage(inbox.NextLink);
 // Calendar — the VIEW, so a recurring meeting appears on each day it falls on
 var week = Graph().Calendar("2026-09-27T00:00:00Z", "2026-10-04T00:00:00Z");
 Graph().CreateEvent("Review",
-  new GraphDateTimeZone { DateTime = "2026-09-28T09:00:00", TimeZone = "Europe/Stockholm" },
-  new GraphDateTimeZone { DateTime = "2026-09-28T09:30:00", TimeZone = "Europe/Stockholm" });
+  new GraphClient.DateTimeZone { DateTime = "2026-09-28T09:00:00", TimeZone = "Europe/Stockholm" },
+  new GraphClient.DateTimeZone { DateTime = "2026-09-28T09:30:00", TimeZone = "Europe/Stockholm" });
 
 // Files
 var files = Graph().Files("Invoices");
@@ -124,7 +124,7 @@ This kit is the mail, calendar and files core of Graph. Outside it:
 ## Verified
 
 Every test is about a decision above rather than about the wire shape. `tests/` consumes the
-kit **as a package** (`use Osysharp.MicrosoftGraph@0 { … }`), exactly as an app does, so the grant surface is proved too.
+kit **as a package** (`use Osysharp.MicrosoftGraph@1 { … }`), exactly as an app does, so the grant surface is proved too.
 
 
 ⚠ **Make one real call against your tenant before going live.** Every test stubs `Http.*`, so a test cannot catch a

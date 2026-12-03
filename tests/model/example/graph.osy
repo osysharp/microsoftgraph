@@ -16,6 +16,6 @@ void SendInvoice(string email, string reference) {
 }
 
 /// The week ahead — the calendar VIEW, so a recurring meeting appears on each day it falls on.
-List<GraphEvent> WeekAhead(string fromUtc, string toUtc) {
+List<GraphClient.Event> WeekAhead(string fromUtc, string toUtc) {
   return Graph().Calendar(fromUtc, toUtc).Value;
 }

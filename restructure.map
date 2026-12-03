@@ -1,0 +1,23 @@
+# restructure.map — written by `osy restructure --apply`: old key -> new key, one line per moved declaration.
+# Read by the deploy and by repository checks that key by name. Keep it until the deployed move has passed them.
+Osysharp.MicrosoftGraph.GraphAttendee -> Osysharp.MicrosoftGraph.GraphClient.Attendee
+Osysharp.MicrosoftGraph.GraphCreateEventRequest -> Osysharp.MicrosoftGraph.GraphClient.CreateEventRequest
+Osysharp.MicrosoftGraph.GraphDateTimeZone -> Osysharp.MicrosoftGraph.GraphClient.DateTimeZone
+Osysharp.MicrosoftGraph.GraphDriveItem -> Osysharp.MicrosoftGraph.GraphClient.DriveItem
+Osysharp.MicrosoftGraph.GraphDriveItemPage -> Osysharp.MicrosoftGraph.GraphClient.DriveItemPage
+Osysharp.MicrosoftGraph.GraphEmailAddress -> Osysharp.MicrosoftGraph.GraphClient.EmailAddress
+Osysharp.MicrosoftGraph.GraphError -> Osysharp.MicrosoftGraph.GraphClient.Error
+Osysharp.MicrosoftGraph.GraphErrorEnvelope -> Osysharp.MicrosoftGraph.GraphClient.ErrorEnvelope
+Osysharp.MicrosoftGraph.GraphEvent -> Osysharp.MicrosoftGraph.GraphClient.Event
+Osysharp.MicrosoftGraph.GraphEventPage -> Osysharp.MicrosoftGraph.GraphClient.EventPage
+Osysharp.MicrosoftGraph.GraphFileFacet -> Osysharp.MicrosoftGraph.GraphClient.FileFacet
+Osysharp.MicrosoftGraph.GraphItemBody -> Osysharp.MicrosoftGraph.GraphClient.ItemBody
+Osysharp.MicrosoftGraph.GraphLocation -> Osysharp.MicrosoftGraph.GraphClient.Location
+Osysharp.MicrosoftGraph.GraphMessage -> Osysharp.MicrosoftGraph.GraphClient.Message
+Osysharp.MicrosoftGraph.GraphMessagePage -> Osysharp.MicrosoftGraph.GraphClient.MessagePage
+Osysharp.MicrosoftGraph.GraphOutgoingMessage -> Osysharp.MicrosoftGraph.GraphClient.OutgoingMessage
+Osysharp.MicrosoftGraph.GraphRecipient -> Osysharp.MicrosoftGraph.GraphClient.Recipient
+Osysharp.MicrosoftGraph.GraphSendMailRequest -> Osysharp.MicrosoftGraph.GraphClient.SendMailRequest
+Osysharp.MicrosoftGraph.GraphSubscription -> Osysharp.MicrosoftGraph.GraphClient.Subscription
+Osysharp.MicrosoftGraph.GraphUploadSession -> Osysharp.MicrosoftGraph.GraphClient.UploadSession
+Osysharp.MicrosoftGraph.GraphUser -> Osysharp.MicrosoftGraph.GraphClient.User

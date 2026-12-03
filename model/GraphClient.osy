@@ -38,13 +38,13 @@ public class GraphClient {
   ///
   /// ⚠ IN APPLICATION MODE THERE IS NO `/me` AND THIS WILL FAIL — correctly. An app-only token belongs to no user,
   /// so Graph answers `BadRequest` rather than guessing. Use `UserByUpn` instead.
-  public GraphUser Me() {
-    return JsonSerializer.Deserialize<GraphUser>(Get("/me"));
+  public User Me() {
+    return JsonSerializer.Deserialize<User>(Get("/me"));
   }
 
   /// One user by their sign-in name or id — the APPLICATION-mode counterpart of `Me`.
-  public GraphUser UserByUpn(string upnOrId) {
-    return JsonSerializer.Deserialize<GraphUser>(Get("/users/" + Uri.EscapeDataString(upnOrId)));
+  public User UserByUpn(string upnOrId) {
+    return JsonSerializer.Deserialize<User>(Get("/users/" + Uri.EscapeDataString(upnOrId)));
   }
 
   // ── mail ────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -56,10 +56,10 @@ public class GraphClient {
   /// `fields` narrows what comes back — `"subject,from,receivedDateTime"`. ⭐ WORTH PASSING, AND NOT ONLY FOR SIZE:
   /// Graph's default message projection is large, and a mailbox list that drags `body` across the wire for every row
   /// is the difference between a page that loads and one that does not. Omit it and you get Graph's default set.
-  public GraphMessagePage Inbox(int top = 25, string? fields = null) {
+  public MessagePage Inbox(int top = 25, string? fields = null) {
     var url = "/me/mailFolders/inbox/messages?$top=" + top + "&$orderby=receivedDateTime%20desc";
     if (fields != null) { url = url + "&$select=" + Uri.EscapeDataString(fields); }
-    return JsonSerializer.Deserialize<GraphMessagePage>(Get(url));
+    return JsonSerializer.Deserialize<MessagePage>(Get(url));
   }
 
   /// The inbox, filtered by Graph rather than by you. `filter` is OData — `"isRead eq false"`,
@@ -72,8 +72,8 @@ public class GraphClient {
   /// ⚠ `$filter` AND `$orderby` TOGETHER ARE OFTEN REFUSED on messages — Graph requires an index that covers both and
   /// answers `InefficientFilter` when there is none. That is why this overload does not order: get the filter working
   /// first, then add ordering only if Graph accepts it.
-  public GraphMessagePage InboxWhere(string filter, int top = 25) {
-    return JsonSerializer.Deserialize<GraphMessagePage>(
+  public MessagePage InboxWhere(string filter, int top = 25) {
+    return JsonSerializer.Deserialize<MessagePage>(
       Get("/me/mailFolders/inbox/messages?$top=" + top + "&$filter=" + Uri.EscapeDataString(filter)));
   }
 
@@ -82,10 +82,10 @@ public class GraphClient {
   /// ⛔ THE LINK IS ABSOLUTE AND ALREADY CARRIES ITS QUERY — including a skip token that is opaque and must not be
   /// rebuilt. It is used AS GIVEN; prefixing `BaseUrl` to it, or re-encoding it, is how paging quietly restarts
   /// from the first page and loops forever.
-  public GraphMessagePage NextMessagePage(string nextLink) {
+  public MessagePage NextMessagePage(string nextLink) {
     var r = Http.Get(nextLink, Headers());
     if (!r.IsSuccess) { throw new ExternalServiceException(Failure("next page", r)); }
-    return JsonSerializer.Deserialize<GraphMessagePage>(r.Body);
+    return JsonSerializer.Deserialize<MessagePage>(r.Body);
   }
 
   /// Send a mail as the token's owner. Answers nothing: Graph accepts it (202) and delivers asynchronously, so
@@ -96,15 +96,15 @@ public class GraphClient {
         + "`toRecipients` and delivers to nobody, which is the same as the call never having run.");
     }
 
-    var message = new GraphOutgoingMessage {
+    var message = new OutgoingMessage {
       Subject = subject,
-      Body = new GraphItemBody { ContentType = html ? "html" : "text", Content = body },
+      Body = new ItemBody { ContentType = html ? "html" : "text", Content = body },
     };
     foreach (var address in to) {
-      message.ToRecipients.Add(new GraphRecipient { EmailAddress = new GraphEmailAddress { Address = address } });
+      message.ToRecipients.Add(new Recipient { EmailAddress = new GraphClient.EmailAddress { Address = address } });
     }
 
-    Post("/me/sendMail", JsonSerializer.Serialize(new GraphSendMailRequest { Message = message }, JsonOptions()));
+    Post("/me/sendMail", JsonSerializer.Serialize(new SendMailRequest { Message = message }, JsonOptions()));
   }
 
   // ── calendar ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -117,8 +117,8 @@ public class GraphClient {
   /// about a date range means.
   ///
   /// `startUtc`/`endUtc` are ISO-8601 instants (`2026-09-27T00:00:00Z`).
-  public GraphEventPage Calendar(string startUtc, string endUtc) {
-    return JsonSerializer.Deserialize<GraphEventPage>(
+  public EventPage Calendar(string startUtc, string endUtc) {
+    return JsonSerializer.Deserialize<EventPage>(
       Get("/me/calendarView?startDateTime=" + Uri.EscapeDataString(startUtc)
         + "&endDateTime=" + Uri.EscapeDataString(endUtc) + "&$orderby=start/dateTime"));
   }
@@ -126,29 +126,29 @@ public class GraphClient {
   /// Put an event in the calendar. Answers the created event, whose `Id` is the handle for changing or cancelling
   /// it later and whose `WebLink` opens it in Outlook.
   ///
-  /// ⚠ `timeZone` IS NOT OPTIONAL AND NOT COSMETIC — see `GraphDateTimeZone`. A `dateTime` carries no offset, so
+  /// ⚠ `timeZone` IS NOT OPTIONAL AND NOT COSMETIC — see `DateTimeZone`. A `dateTime` carries no offset, so
   /// the zone beside it is what fixes the instant. The default here is UTC, which is right if your times are UTC
   /// and hours wrong if they are local.
-  public GraphEvent CreateEvent(string subject, GraphDateTimeZone start, GraphDateTimeZone end,
+  public Event CreateEvent(string subject, DateTimeZone start, DateTimeZone end,
                                 string? location = null, List<string>? attendees = null) {
-    var request = new GraphCreateEventRequest { Subject = subject, Start = start, End = end };
-    if (location != null) { request.Location = new GraphLocation { DisplayName = location }; }
+    var request = new CreateEventRequest { Subject = subject, Start = start, End = end };
+    if (location != null) { request.Location = new Location { DisplayName = location }; }
     foreach (var address in attendees ?? []) {
-      request.Attendees.Add(new GraphAttendee { EmailAddress = new GraphEmailAddress { Address = address } });
+      request.Attendees.Add(new Attendee { EmailAddress = new GraphClient.EmailAddress { Address = address } });
     }
 
-    return JsonSerializer.Deserialize<GraphEvent>(
+    return JsonSerializer.Deserialize<Event>(
       Post("/me/events", JsonSerializer.Serialize(request, JsonOptions())));
   }
 
   // ── files ───────────────────────────────────────────────────────────────────────────────────────────────────
 
   /// What is in a OneDrive folder. `""` is the root.
-  public GraphDriveItemPage Files(string folderPath = "") {
+  public DriveItemPage Files(string folderPath = "") {
     var path = folderPath == ""
       ? "/me/drive/root/children"
       : "/me/drive/root:/" + folderPath + ":/children";
-    return JsonSerializer.Deserialize<GraphDriveItemPage>(Get(path));
+    return JsonSerializer.Deserialize<DriveItemPage>(Get(path));
   }
 
   /// Upload a small file, creating or replacing it. Answers the item.
@@ -156,7 +156,7 @@ public class GraphClient {
   /// ⛔ SMALL MEANS UNDER 4 MB, AND GRAPH REFUSES THE REST RATHER THAN TRUNCATING. Anything larger needs an upload
   /// SESSION (`createUploadSession`, chunked) which is a different shape and is not in this kit — so the limit is
   /// checked here, by name, rather than discovered as a 413 on a file somebody cared about.
-  public GraphDriveItem UploadSmallFile(string path, byte[] content, string contentType = "application/octet-stream") {
+  public DriveItem UploadSmallFile(string path, byte[] content, string contentType = "application/octet-stream") {
     if (content.Length > 4000000) {
       throw new ExternalServiceException($"'{path}' is {content.Length} bytes and Graph's simple upload stops at "
         + "4 MB. Larger files need an upload session (`createUploadSession`), which this kit does not wrap yet.");
@@ -164,7 +164,7 @@ public class GraphClient {
 
     var r = Http.Put(BaseUrl + "/me/drive/root:/" + path + ":/content", Text.FromBytes(content), contentType, Headers());
     if (!r.IsSuccess) { throw new ExternalServiceException(Failure("upload " + path, r)); }
-    return JsonSerializer.Deserialize<GraphDriveItem>(r.Body);
+    return JsonSerializer.Deserialize<DriveItem>(r.Body);
   }
 
   /// Upload a file of ANY size, in chunks, through an upload session. Answers the finished item.
@@ -180,7 +180,7 @@ public class GraphClient {
   ///
   /// ⚠ AND A CHUNK MUST BE A MULTIPLE OF 320 KiB (327,680 bytes), every one except the last. Graph does not round for
   /// you: a 300 KB chunk is refused, and the message names a byte range rather than the rule.
-  public GraphDriveItem UploadLargeFile(string path, byte[] content, int chunkSize = 3276800) {
+  public DriveItem UploadLargeFile(string path, byte[] content, int chunkSize = 3276800) {
     if (content.Length == 0) {
       throw new ExternalServiceException($"'{path}' is empty — Graph has no zero-byte upload session. Use "
         + "`UploadSmallFile` for a small or empty file.");
@@ -190,7 +190,7 @@ public class GraphClient {
         + "not. Graph refuses a misaligned range and names the range rather than the rule.");
     }
 
-    var session = JsonSerializer.Deserialize<GraphUploadSession>(
+    var session = JsonSerializer.Deserialize<UploadSession>(
       Post("/me/drive/root:/" + path + ":/createUploadSession", "{}"));
     if (session.UploadUrl == null) {
       throw new ExternalServiceException($"Graph created no upload session for '{path}' — it answered no uploadUrl.");
@@ -216,7 +216,7 @@ public class GraphClient {
 
       sent = last;
       // 200/201 on the LAST range carries the finished item; 202 means "accepted, send the next".
-      if (sent >= total) { return JsonSerializer.Deserialize<GraphDriveItem>(r.Body); }
+      if (sent >= total) { return JsonSerializer.Deserialize<DriveItem>(r.Body); }
     }
 
     throw new ExternalServiceException($"The upload of '{path}' sent every byte and Graph never answered an item.");
@@ -232,23 +232,23 @@ public class GraphClient {
   ///
   /// ⚠ AND A SUBSCRIPTION EXPIRES — about 3 days for mail and calendar. Graph refuses an `expiresUtc` past its own
   /// ceiling rather than shortening it, and one that lapses stops delivering silently, so renewal is not optional.
-  public GraphSubscription Subscribe(string resource, string notificationUrl, string expiresUtc,
+  public Subscription Subscribe(string resource, string notificationUrl, string expiresUtc,
                                      string changeType = "created,updated", string? clientState = null) {
-    var request = new GraphSubscription {
+    var request = new Subscription {
       Resource = resource, NotificationUrl = notificationUrl,
       ExpirationDateTime = expiresUtc, ChangeType = changeType, ClientState = clientState,
     };
-    return JsonSerializer.Deserialize<GraphSubscription>(
+    return JsonSerializer.Deserialize<Subscription>(
       Post("/subscriptions", JsonSerializer.Serialize(request, JsonOptions())));
   }
 
   /// Push a subscription's expiry out. The renewal, which is the half that keeps it alive.
-  public GraphSubscription Renew(string subscriptionId, string expiresUtc) {
-    var body = new GraphSubscription { ExpirationDateTime = expiresUtc };
+  public Subscription Renew(string subscriptionId, string expiresUtc) {
+    var body = new Subscription { ExpirationDateTime = expiresUtc };
     var r = Http.Patch(BaseUrl + "/subscriptions/" + Uri.EscapeDataString(subscriptionId),
                        JsonSerializer.Serialize(body, JsonOptions()), "application/json", Headers());
     if (!r.IsSuccess) { throw new ExternalServiceException(Failure("renew subscription", r)); }
-    return JsonSerializer.Deserialize<GraphSubscription>(r.Body);
+    return JsonSerializer.Deserialize<Subscription>(r.Body);
   }
 
   // ── the plumbing ────────────────────────────────────────────────────────────────────────────────────────────
@@ -284,7 +284,7 @@ public class GraphClient {
   string Failure(string what, HttpResponse r) {
     var detail = r.Body;
     if (r.Body != "") {
-      var envelope = JsonSerializer.Deserialize<GraphErrorEnvelope>(r.Body);
+      var envelope = JsonSerializer.Deserialize<ErrorEnvelope>(r.Body);
       if (envelope.Error != null) {
         detail = envelope.Error.Code != null
           ? envelope.Error.Code + ": " + (envelope.Error.Message ?? "")

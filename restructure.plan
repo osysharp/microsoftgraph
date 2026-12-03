@@ -1,0 +1,74 @@
+# restructure.plan — Osysharp.MicrosoftGraph
+# Written by `osy restructure --plan`. It changes no source: review it in a diff, then choose
+#   a home: add `pin <Name> -> <Type>` under "pins";
+#   a name: edit the third column of its line in the rename list;
+#   a class or an actor stays a type where it is: add `keep <Name>` under "pins";
+#   a narrower member: add `private <Name>` or `internal <Name>` under "pins" (the tool never narrows by itself).
+# Run `osy restructure --plan` again: it keeps your lines and checks each one.
+# `osy restructure --apply` moves exactly the rows below, and refuses a plan the code no longer gives.
+#
+# folder: the whole package
+# 22 declarations: 21 given a home (0 as instance members, 0 beside their type), 0 tied, 0 with no home, 1 stay.
+# names: 21 renamed, 0 need a name, 0 keep theirs.
+
+## docs — 1 page read, 4 osy samples: rewritten by --apply through the same map; a part of a sample that does not parse is left as it is
+README.md
+
+## homes — name, kind, home, as; why; how many references name it
+GraphAttendee            class     -> GraphClient         nested class        # its users · 2 references in 2 files
+GraphCreateEventRequest  class     -> GraphClient         nested class        # its users · 1 reference in 1 file
+GraphDateTimeZone        class     -> GraphClient         nested class        # its users · 10 references in 3 files
+GraphDriveItem           class     -> GraphClient         nested class        # its users · 5 references in 2 files
+GraphDriveItemPage       class     -> GraphClient         nested class        # its users · 2 references in 1 file
+GraphEmailAddress        class     -> GraphClient         nested class        # its users · 5 references in 2 files
+GraphError               class     -> GraphClient         nested class        # its users · 1 reference in 1 file
+GraphErrorEnvelope       class     -> GraphClient         nested class        # its users · 1 reference in 1 file
+GraphEvent               class     -> GraphClient         nested class        # its users · 4 references in 3 files
+GraphEventPage           class     -> GraphClient         nested class        # its users · 2 references in 1 file
+GraphFileFacet           class     -> GraphClient         nested class        # its users · 1 reference in 1 file
+GraphItemBody            class     -> GraphClient         nested class        # its users · 4 references in 2 files
+GraphLocation            class     -> GraphClient         nested class        # its users · 3 references in 2 files
+GraphMessage             class     -> GraphClient         nested class        # its users · 1 reference in 1 file
+GraphMessagePage         class     -> GraphClient         nested class        # its users · 6 references in 1 file
+GraphOutgoingMessage     class     -> GraphClient         nested class        # its users · 3 references in 2 files
+GraphRecipient           class     -> GraphClient         nested class        # its users · 4 references in 2 files
+GraphSendMailRequest     class     -> GraphClient         nested class        # its users · 1 reference in 1 file
+GraphSubscription        class     -> GraphClient         nested class        # its users · 6 references in 1 file
+GraphUploadSession       class     -> GraphClient         nested class        # its users · 1 reference in 1 file
+GraphUser                class     -> GraphClient         nested class        # its users · 4 references in 1 file
+
+## stays
+GraphClient              class     # a class with behaviour stays its own type
+
+## ties — nothing is guessed: each stays where it is until you pin it
+
+## no home — nothing ties it to one of the folder's types; it stays
+
+## could be instance — its first parameter is its home, but it is published by name, a saga undo calls it, it has overloads or a caller passes null, so it stays static
+
+## could be private — every reference is inside its home; the tool never narrows, a reviewer may (`private <Name>` under "pins")
+
+## pins
+
+## rename list — old name, the tool's proposal, the name it gets. Edit the third column to choose another.
+GraphAttendee            GraphClient.GraphAttendee            GraphClient.Attendee                 # needs a name: one word (candidate `Attendee`); yours
+GraphCreateEventRequest  GraphClient.CreateEventRequest       GraphClient.CreateEventRequest
+GraphDateTimeZone        GraphClient.DateTimeZone             GraphClient.DateTimeZone
+GraphDriveItem           GraphClient.DriveItem                GraphClient.DriveItem
+GraphDriveItemPage       GraphClient.DriveItemPage            GraphClient.DriveItemPage
+GraphEmailAddress        GraphClient.EmailAddress             GraphClient.EmailAddress
+GraphError               GraphClient.GraphError               GraphClient.Error                    # needs a name: one word (candidate `Error`); yours
+GraphErrorEnvelope       GraphClient.ErrorEnvelope            GraphClient.ErrorEnvelope
+GraphEvent               GraphClient.GraphEvent               GraphClient.Event                    # needs a name: one word (candidate `Event`); yours
+GraphEventPage           GraphClient.EventPage                GraphClient.EventPage
+GraphFileFacet           GraphClient.FileFacet                GraphClient.FileFacet
+GraphItemBody            GraphClient.ItemBody                 GraphClient.ItemBody
+GraphLocation            GraphClient.GraphLocation            GraphClient.Location                 # needs a name: one word (candidate `Location`); yours
+GraphMessage             GraphClient.GraphMessage             GraphClient.Message                  # needs a name: one word (candidate `Message`); yours
+GraphMessagePage         GraphClient.MessagePage              GraphClient.MessagePage
+GraphOutgoingMessage     GraphClient.OutgoingMessage          GraphClient.OutgoingMessage
+GraphRecipient           GraphClient.GraphRecipient           GraphClient.Recipient                # needs a name: one word (candidate `Recipient`); yours
+GraphSendMailRequest     GraphClient.SendMailRequest          GraphClient.SendMailRequest
+GraphSubscription        GraphClient.GraphSubscription        GraphClient.Subscription             # needs a name: one word (candidate `Subscription`); yours
+GraphUploadSession       GraphClient.UploadSession            GraphClient.UploadSession
+GraphUser                GraphClient.GraphUser                GraphClient.User                     # needs a name: one word (candidate `User`); yours

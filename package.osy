@@ -18,12 +18,13 @@
 //    resolves it against the caller or the app according to that declaration. Nothing in this package can tell the
 //    difference, and nothing in it needs to.
 package Osysharp.MicrosoftGraph {
-  version "0.2.0";
-  minPlatform "0.14.0";
+  version "1.0.0";
+  minPlatform "0.27.1";
   contract    "1.1";
   summary     "Microsoft 365 through Graph — mail, calendar and files, as the signed-in user or as the app.";
 
   model "model/*.osy";
+  layout "Osysharp.MicrosoftGraph" members;
   use Osysharp.Http;
 
   // ⚠ ONE HOST FOR THE API ITSELF. Graph is a single endpoint for every workload, which is unusually easy to grant

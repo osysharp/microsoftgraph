@@ -195,8 +195,8 @@ void an_event_carries_its_time_ZONE_because_the_dateTime_has_no_offset() {
   Http.Post.Stub((url, sent) => { posted.Add(sent); return new HttpResponse { StatusCode = 201, Body = "{\"id\":\"e1\"}" }; });
 
   Client().CreateEvent("Stand-up",
-    new GraphDateTimeZone { DateTime = "2026-09-28T09:00:00", TimeZone = "Europe/Stockholm" },
-    new GraphDateTimeZone { DateTime = "2026-09-28T09:15:00", TimeZone = "Europe/Stockholm" });
+    new GraphClient.DateTimeZone { DateTime = "2026-09-28T09:00:00", TimeZone = "Europe/Stockholm" },
+    new GraphClient.DateTimeZone { DateTime = "2026-09-28T09:15:00", TimeZone = "Europe/Stockholm" });
 
   Assert.Contains("\"timeZone\":\"Europe/Stockholm\"", posted[0]);
   Assert.Contains("\"dateTime\":\"2026-09-28T09:00:00\"", posted[0]);
